@@ -1,0 +1,26 @@
+{
+  "type": "silvicky:crater",
+  "generator": {
+    "type": "silvicky:abyss_crater",
+    "biome_source": {
+      "type": "minecraft:fixed",
+      "biome": "minecraft:forest"
+    },
+    "outer_radius": 1024,
+    "hole_radius": 512,
+    "rim_height": 940,
+    "floor_height": 8,
+    "cliff_width": 8,
+    "steepness": 4.0,
+    "detail_amplitude": 24.0,
+    "ocean_level": 512,
+    "min_y": 0,
+    "height": 1024,
+    "detail": {
+      "type": "minecraft:noise",
+      "noise": "minecraft:surface",
+      "xz_scale": 0.02,
+      "y_scale": 0.0
+    }
+  }
+}

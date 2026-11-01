@@ -50,3 +50,6 @@ hs_err_*.log
 replay_*.log
 *.hprof
 *.jfr
+
+# agent harness state: worker records and their locks, written during a session and never source
+.codewhale/
