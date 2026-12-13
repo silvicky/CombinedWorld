@@ -2,15 +2,16 @@ package io.silvicky.item.command.backrooms;
 
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.LongArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.LongArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import io.silvicky.item.command.suggestion.GroupSuggestionProvider;
 import net.minecraft.commands.arguments.DimensionArgument;
 import net.minecraft.commands.arguments.GameProfileArgument;
 import net.minecraft.commands.arguments.HexColorArgument;
-import net.minecraft.server.permissions.Permission;
-import net.minecraft.server.permissions.PermissionLevel;
+import net.minecraft.server.permissions.PermissionCheck;
+import net.minecraft.server.permissions.PermissionProviderCheck;
+import net.minecraft.server.permissions.Permissions;
 import net.minecraft.server.players.NameAndId;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.server.level.ServerPlayer;
@@ -34,7 +35,7 @@ public class Visibility
     {
         dispatcher.register(
                 literal("visibility")
-                        .requires(context-> context.permissions().hasPermission(new Permission.HasCommandLevel(PermissionLevel.GAMEMASTERS)))
+                        .requires(new PermissionProviderCheck<>(new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
                         .executes(context->help(context.getSource()))
                         .then(literal("world")
                                 .then(argument(DIMENSION, DimensionArgument.dimension())
@@ -42,16 +43,16 @@ public class Visibility
                                         .then(argument(LEVEL, HexColorArgument.hexColor())
                                                 .executes(ctx->setDimensionLevel(ctx.getSource(), DimensionArgument.getDimension(ctx,DIMENSION), HexColorArgument.getHexColor(ctx, LEVEL))))))
                         .then(literal("player")
-                                .then(argument(NAMESPACE, StringArgumentType.word())
-                                        .suggests(new GroupSuggestionProvider())
+                                .then(argument(NAMESPACE, StringArgument.word())
+                                        .suggests(GroupSuggestionProvider.provider())
                                         .then(argument(PLAYER, GameProfileArgument.gameProfile())
-                                                .executes(ctx->getPlayerLevel(ctx.getSource(),StringArgumentType.getString(ctx,NAMESPACE), GameProfileArgument.getGameProfiles(ctx,PLAYER)))
-                                                .then(argument(LEVEL, LongArgumentType.longArg(0,playerVisibilityRange-1))
-                                                        .executes(ctx->setPlayerLevel(ctx.getSource(),StringArgumentType.getString(ctx,NAMESPACE), GameProfileArgument.getGameProfiles(ctx,PLAYER),LongArgumentType.getLong(ctx,LEVEL)))))))
+                                                .executes(ctx->getPlayerLevel(ctx.getSource(),StringArgument.getString(ctx,NAMESPACE), GameProfileArgument.getGameProfiles(ctx,PLAYER)))
+                                                .then(argument(LEVEL, LongArgument.longArg(0,playerVisibilityRange-1))
+                                                        .executes(ctx->setPlayerLevel(ctx.getSource(),StringArgument.getString(ctx,NAMESPACE), GameProfileArgument.getGameProfiles(ctx,PLAYER),LongArgument.getLong(ctx,LEVEL)))))))
                         .then(literal("init")
-                                .then(argument(NAMESPACE, StringArgumentType.word())
-                                        .suggests(new GroupSuggestionProvider())
-                                        .executes(ctx->initPlayerLevel(ctx.getSource(),StringArgumentType.getString(ctx,NAMESPACE)))))
+                                .then(argument(NAMESPACE, StringArgument.word())
+                                        .suggests(GroupSuggestionProvider.provider())
+                                        .executes(ctx->initPlayerLevel(ctx.getSource(),StringArgument.getString(ctx,NAMESPACE)))))
                         );
     }
     private static int help(CommandSourceStack source)

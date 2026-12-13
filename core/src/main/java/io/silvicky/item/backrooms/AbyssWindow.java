@@ -293,7 +293,7 @@ public final class AbyssWindow
     {
         if (pattern.cyclic()) return start;
         int max = Math.max(0, pattern.length() - WINDOW_LAYERS);
-        return Mth.clamp(start, 0, max);
+        return Math.clamp(start, 0, max);
     }
 
     public static int slot(@Nullable ServerPlayer player)
@@ -1553,7 +1553,7 @@ public final class AbyssWindow
             //Nothing could be probed at all - every column is solid, or none of them is loaded. Clamping the height is
             //then the only thing left that prevents the crossing, which is what this whole path exists to prevent. The
             //band is the one chosen above, not one re-derived from the borrowed Y.
-            int y = Mth.clamp(at.getY(), minY, top);
+            int y = Math.clamp(at.getY(), minY, top);
             if (y == at.getY()) return null;
             target = new BlockPos(at.getX(), y, at.getZ());
             LOGGER.warn("[abyss] could not find free space in {} ({}..{}); using the clamped height {}",
@@ -1615,7 +1615,7 @@ public final class AbyssWindow
     {
         //`top` is the highest block feet may occupy, so clamping to it here is the whole of the rule; the helpers below
         //must not subtract another block, or the top two blocks of every band become unsearchable.
-        int start = Mth.clamp(pos.getY(), minY, top);
+        int start = Math.clamp(pos.getY(), minY, top);
         for (int radius = 0; radius <= RESPAWN_SEARCH_RADIUS; radius++)
             for (int dx = -radius; dx <= radius; dx++)
                 for (int dz = -radius; dz <= radius; dz++)
@@ -1640,7 +1640,7 @@ public final class AbyssWindow
     /** The same column with feet and head free, floor or no floor. Last resort when nothing can be stood on. */
     private static @Nullable BlockPos freeSpot(ServerLevel level, BlockPos pos, int minY, int top)
     {
-        int start = Mth.clamp(pos.getY(), minY, top);
+        int start = Math.clamp(pos.getY(), minY, top);
         BlockPos column = new BlockPos(pos.getX(), start, pos.getZ());
         for (BlockPos at = column; at.getY() >= minY; at = at.below())
             if (fits(level, at)) return at;
@@ -1699,7 +1699,7 @@ public final class AbyssWindow
         if (pattern == null) return pos;
         AbyssPattern.Band band = nearestBand(pattern, level.dimension(), pos.getY());
         if (band == null) return pos;
-        int y = Mth.clamp(pos.getY(), band.sourceY(), band.sourceY() + pattern.geometry().bandHeight() - 2);
+        int y = Math.clamp(pos.getY(), band.sourceY(), band.sourceY() + pattern.geometry().bandHeight() - 2);
         if (y == pos.getY()) return pos;
         return new BlockPos(pos.getX(), y, pos.getZ());
     }

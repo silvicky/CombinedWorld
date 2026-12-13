@@ -2,13 +2,14 @@ package io.silvicky.item.command.warp;
 
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.StringArgument;
 import io.silvicky.item.command.suggestion.GroupSuggestionProvider;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.arguments.GameModeArgument;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.permissions.Permission;
-import net.minecraft.server.permissions.PermissionLevel;
+import net.minecraft.server.permissions.PermissionCheck;
+import net.minecraft.server.permissions.PermissionProviderCheck;
+import net.minecraft.server.permissions.Permissions;
 import net.minecraft.world.level.GameType;
 
 import static io.silvicky.item.StateSaver.getServerState;
@@ -22,13 +23,13 @@ public class DefaultMode
     {
         dispatcher.register(
                 literal("defaultmode")
-                        .requires(context-> context.permissions().hasPermission(new Permission.HasCommandLevel(PermissionLevel.GAMEMASTERS)))
+                        .requires(new PermissionProviderCheck<>(new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
                         .executes(context->help(context.getSource()))
-                        .then(argument(NAMESPACE, StringArgumentType.word())
-                                .suggests(new GroupSuggestionProvider())
-                                .executes(ctx->getDimensionLevel(ctx.getSource(), StringArgumentType.getString(ctx,NAMESPACE)))
+                        .then(argument(NAMESPACE, StringArgument.word())
+                                .suggests(GroupSuggestionProvider.provider())
+                                .executes(ctx->getDimensionLevel(ctx.getSource(), StringArgument.getString(ctx,NAMESPACE)))
                                 .then(argument(LEVEL, GameModeArgument.gameMode())
-                                        .executes(ctx->setDimensionLevel(ctx.getSource(), StringArgumentType.getString(ctx,NAMESPACE), GameModeArgument.getGameMode(ctx, LEVEL)))))
+                                        .executes(ctx->setDimensionLevel(ctx.getSource(), StringArgument.getString(ctx,NAMESPACE), GameModeArgument.getGameMode(ctx, LEVEL)))))
         );
     }
     private static int help(CommandSourceStack source)

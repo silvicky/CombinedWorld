@@ -6,19 +6,14 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.core.SectionPos;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.WorldGenRegion;
-import net.minecraft.util.random.WeightedList;
-import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelHeightAccessor;
-import net.minecraft.world.level.NoiseColumn;
+import net.minecraft.world.level.levelgen.NoiseColumn;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -37,7 +32,6 @@ import net.minecraft.world.level.levelgen.densityfunction.DensityFunctions;
 import net.minecraft.world.level.levelgen.densityfunction.SamplerContext;
 import net.minecraft.world.level.levelgen.material.rule.BlockRule;
 import net.minecraft.world.level.levelgen.structure.StructureSet;
-import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
@@ -142,7 +136,6 @@ public class CraterWorldGen extends ChunkGenerator
 
         NoiseGeneratorSettings settings = new NoiseGeneratorSettings(
                 NoiseSettings.create(minY, height),
-                Blocks.STONE.defaultBlockState(),
                 Blocks.WATER.defaultBlockState(),
                 router,
                 //Stone. The soil is laid down by `surfacePass`; see that method for why a vanilla surface rule was
@@ -236,11 +229,10 @@ public class CraterWorldGen extends ChunkGenerator
     public @NonNull CompletableFuture<ChunkAccess> buildTerrain(@NonNull ChunkAccess chunk, @NonNull Blender blender,
                                                                 @NonNull RandomState randomState,
                                                                 @NonNull StructureManager structureManager,
-                                                                @NonNull BiomeManager biomeManager,
-                                                                @Nullable WorldGenRegion carverBiomeRegion,
+                                                                @NonNull WorldGenRegion carverBiomeRegion,
                                                                 @NonNull Set<Holder<Biome>> possibleBiomes)
     {
-        return terrain.buildTerrain(chunk, blender, randomState, structureManager, biomeManager, carverBiomeRegion,
+        return terrain.buildTerrain(chunk, blender, randomState, structureManager, carverBiomeRegion,
                                     possibleBiomes)
                       .thenApply(filled ->
                       {
@@ -322,10 +314,10 @@ public class CraterWorldGen extends ChunkGenerator
     }
 
     @Override
-    public int getBaseHeight(int x, int z, Heightmap.@NonNull Types type, @NonNull LevelHeightAccessor heightAccessor,
-                             @NonNull RandomState randomState)
+    public int getFirstFreeHeight(int x, int z, Heightmap.@NonNull Types type, @NonNull LevelHeightAccessor heightAccessor,
+                                  @NonNull RandomState randomState)
     {
-        return terrain.getBaseHeight(x, z, type, heightAccessor, randomState);
+        return terrain.getFirstFreeHeight(x, z, type, heightAccessor, randomState);
     }
 
     @Override
@@ -336,7 +328,7 @@ public class CraterWorldGen extends ChunkGenerator
     }
 
     @Override
-    public void addDebugScreenInfo(@NonNull List<String> result, @NonNull RandomState randomState,
+    public void addDebugScreenInfo(java.util.function.@NonNull BiConsumer<String, String> result, @NonNull RandomState randomState,
                                    @NonNull BlockPos feetPos, @NonNull SamplerContext samplerContext)
     {
         terrain.addDebugScreenInfo(result, randomState, feetPos, samplerContext);

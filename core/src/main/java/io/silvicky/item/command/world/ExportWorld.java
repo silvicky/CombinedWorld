@@ -3,7 +3,7 @@ package io.silvicky.item.command.world;
 import com.mojang.authlib.GameProfile;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.StringArgument;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import io.silvicky.item.InventoryManager;
 import io.silvicky.item.StateSaver;
@@ -26,8 +26,9 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
-import net.minecraft.server.permissions.Permission;
-import net.minecraft.server.permissions.PermissionLevel;
+import net.minecraft.server.permissions.PermissionCheck;
+import net.minecraft.server.permissions.PermissionProviderCheck;
+import net.minecraft.server.permissions.Permissions;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.util.datafix.DataFixers;
@@ -63,13 +64,13 @@ public class ExportWorld {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
                 literal("exportworld")
-                        .requires(source -> source.permissions().hasPermission(new Permission.HasCommandLevel(PermissionLevel.OWNERS)))
+                        .requires(new PermissionProviderCheck<>(new PermissionCheck.Require(Permissions.COMMANDS_OWNER)))
                         .executes(context -> help(context.getSource()))
                         .then(argument(DIMENSION_ID, DimensionArgument.dimension())
-                                .suggests(new io.silvicky.item.command.suggestion.WorldSuggestionProvider())
+                                .suggests(io.silvicky.item.command.suggestion.WorldSuggestionProvider.provider())
                                 .executes(context -> exportWorld(context.getSource(), DimensionArgument.getDimension(context, DIMENSION_ID), Paths.get(FabricLoader.getInstance().getGameDir().toString(), "exported")))
-                                .then(argument(DIMENSION_PATH, StringArgumentType.greedyString())
-                                        .executes(context -> exportWorld(context.getSource(), DimensionArgument.getDimension(context, DIMENSION_ID), Paths.get(StringArgumentType.getString(context, DIMENSION_PATH)))))));
+                                .then(argument(DIMENSION_PATH, StringArgument.greedyString())
+                                        .executes(context -> exportWorld(context.getSource(), DimensionArgument.getDimension(context, DIMENSION_ID), Paths.get(StringArgument.getString(context, DIMENSION_PATH)))))));
     }
 
     private static int help(CommandSourceStack source) {

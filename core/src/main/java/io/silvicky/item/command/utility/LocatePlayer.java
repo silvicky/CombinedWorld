@@ -7,8 +7,9 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.arguments.GameProfileArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.permissions.Permission;
-import net.minecraft.server.permissions.PermissionLevel;
+import net.minecraft.server.permissions.PermissionCheck;
+import net.minecraft.server.permissions.PermissionProviderCheck;
+import net.minecraft.server.permissions.Permissions;
 import net.minecraft.server.players.NameAndId;
 
 import java.util.Collection;
@@ -25,7 +26,7 @@ public class LocatePlayer
     {
         dispatcher.register(
                 literal("locateplayer")
-                        .requires(context-> context.permissions().hasPermission(new Permission.HasCommandLevel(PermissionLevel.GAMEMASTERS)))
+                        .requires(new PermissionProviderCheck<>(new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
                         .executes(context->help(context.getSource()))
                         .then(argument(PLAYER, GameProfileArgument.gameProfile())
                                 .executes(ctx->locatePlayer(ctx.getSource(),GameProfileArgument.getGameProfiles(ctx,PLAYER))))

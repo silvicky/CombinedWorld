@@ -11,10 +11,8 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerEntity;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.level.TicketType;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Leashable;
 import net.minecraft.world.entity.LivingEntity;
@@ -769,7 +767,7 @@ public final class AbyssEntityCopies
         {
             int before = copy.offset;
             AbyssWindow.sendPreTranslated(player, new ClientboundEntityPositionSyncPacket(
-                    copy.id, PositionPath.of(client), entity.getYRot(), entity.getXRot(), entity.onGround()));
+                    copy.id, PositionPath.of(client), entity.getYRot(), entity.getXRot(), entity.getYHeadRot(), entity.onGround()));
             copy.lastServer = server;
             copy.offset = offset;
             LOGGER.debug("[abyss] re-offset copy {} for {}: slot {} offset {} -> {} | client {}",
@@ -799,7 +797,7 @@ public final class AbyssEntityCopies
                 //The step is larger than a delta can express (8 blocks an axis, at 1/4096). Vanilla's own
                 //fallback is an absolute sync, and it is the only correct option.
                 AbyssWindow.sendPreTranslated(player, new ClientboundEntityPositionSyncPacket(
-                        copy.id, PositionPath.of(client), entity.getYRot(), entity.getXRot(), entity.onGround()));
+                        copy.id, PositionPath.of(client), entity.getYRot(), entity.getXRot(), entity.getYHeadRot(), entity.onGround()));
                 copy.lastServer = server;
                 LOGGER.debug("[abyss] copy {} for {} jumped too far for a delta; synced absolutely to {}",
                         copy.id, describe(entity), fmt(client));
@@ -934,7 +932,7 @@ public final class AbyssEntityCopies
             Vec3 client = toClient(player, entity.trackingPosition(), offset);
             AbyssWindow.sendPreTranslated(player, new ClientboundEntityPositionSyncPacket(
                     entity.getId(), PositionPath.of(client), entity.getYRot(), entity.getXRot(),
-                    entity.onGround()));
+                    entity.getYHeadRot(), entity.onGround()));
             count++;
             if (LOGGER.isDebugEnabled())
                 LOGGER.debug("[abyss] re-placed own-band {} -> client {}", describe(entity), fmt(client));

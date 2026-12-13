@@ -2,14 +2,15 @@ package io.silvicky.item.command.warp;
 
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import io.silvicky.item.StateSaver;
 import io.silvicky.item.command.suggestion.GroupSuggestionProvider;
 import io.silvicky.item.command.suggestion.WorldSuggestionProvider;
 import net.minecraft.commands.arguments.DimensionArgument;
-import net.minecraft.server.permissions.Permission;
-import net.minecraft.server.permissions.PermissionLevel;
+import net.minecraft.server.permissions.PermissionCheck;
+import net.minecraft.server.permissions.PermissionProviderCheck;
+import net.minecraft.server.permissions.Permissions;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.network.chat.Component;
@@ -28,38 +29,38 @@ public class BanWarp {
     {
         dispatcher.register(
                 literal("banwarp")
-                        .requires(context-> context.permissions().hasPermission(new Permission.HasCommandLevel(PermissionLevel.GAMEMASTERS)))
+                        .requires(new PermissionProviderCheck<>(new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
                         .executes(context->help(context.getSource()))
                         .then(literal("ban")
                                 .then(argument(DIMENSION, DimensionArgument.dimension())
-                                        .suggests(new WorldSuggestionProvider())
+                                        .suggests(WorldSuggestionProvider.provider())
                                         .executes(ctx->banWarp(ctx.getSource(), DimensionArgument.getDimension(ctx,DIMENSION)))
-                                        .then(argument(LEVEL, IntegerArgumentType.integer())
-                                                .executes(ctx->banWarp(ctx.getSource(), DimensionArgument.getDimension(ctx,DIMENSION),IntegerArgumentType.getInteger(ctx, LEVEL)))
-                                                .then(argument(REASON, StringArgumentType.greedyString())
-                                                        .executes(ctx->banWarp(ctx.getSource(), DimensionArgument.getDimension(ctx,DIMENSION),IntegerArgumentType.getInteger(ctx, LEVEL),StringArgumentType.getString(ctx, REASON)))))))
+                                        .then(argument(LEVEL, IntegerArgument.integer())
+                                                .executes(ctx->banWarp(ctx.getSource(), DimensionArgument.getDimension(ctx,DIMENSION),IntegerArgument.getInteger(ctx, LEVEL)))
+                                                .then(argument(REASON, StringArgument.greedyString())
+                                                        .executes(ctx->banWarp(ctx.getSource(), DimensionArgument.getDimension(ctx,DIMENSION),IntegerArgument.getInteger(ctx, LEVEL),StringArgument.getString(ctx, REASON)))))))
                         .then(literal("bangroup")
-                                .then(argument(NAMESPACE,StringArgumentType.word())
-                                        .suggests(new GroupSuggestionProvider())
-                                        .executes(ctx->banGroup(ctx.getSource(),StringArgumentType.getString(ctx,NAMESPACE)))
-                                        .then(argument(LEVEL, IntegerArgumentType.integer())
-                                                .executes(ctx->banGroup(ctx.getSource(),StringArgumentType.getString(ctx,NAMESPACE),IntegerArgumentType.getInteger(ctx, LEVEL)))
-                                                .then(argument(REASON, StringArgumentType.greedyString())
-                                                        .executes(ctx->banGroup(ctx.getSource(),StringArgumentType.getString(ctx,NAMESPACE),IntegerArgumentType.getInteger(ctx, LEVEL),StringArgumentType.getString(ctx, REASON)))))))
+                                .then(argument(NAMESPACE,StringArgument.word())
+                                        .suggests(GroupSuggestionProvider.provider())
+                                        .executes(ctx->banGroup(ctx.getSource(),StringArgument.getString(ctx,NAMESPACE)))
+                                        .then(argument(LEVEL, IntegerArgument.integer())
+                                                .executes(ctx->banGroup(ctx.getSource(),StringArgument.getString(ctx,NAMESPACE),IntegerArgument.getInteger(ctx, LEVEL)))
+                                                .then(argument(REASON, StringArgument.greedyString())
+                                                        .executes(ctx->banGroup(ctx.getSource(),StringArgument.getString(ctx,NAMESPACE),IntegerArgument.getInteger(ctx, LEVEL),StringArgument.getString(ctx, REASON)))))))
                         .then(literal("banall")
                                 .executes(ctx->banAll(ctx.getSource()))
-                                .then(argument(LEVEL, IntegerArgumentType.integer())
-                                        .executes(ctx->banAll(ctx.getSource(),IntegerArgumentType.getInteger(ctx, LEVEL)))
-                                        .then(argument(REASON, StringArgumentType.greedyString())
-                                                .executes(ctx->banAll(ctx.getSource(),IntegerArgumentType.getInteger(ctx, LEVEL),StringArgumentType.getString(ctx, REASON))))))
+                                .then(argument(LEVEL, IntegerArgument.integer())
+                                        .executes(ctx->banAll(ctx.getSource(),IntegerArgument.getInteger(ctx, LEVEL)))
+                                        .then(argument(REASON, StringArgument.greedyString())
+                                                .executes(ctx->banAll(ctx.getSource(),IntegerArgument.getInteger(ctx, LEVEL),StringArgument.getString(ctx, REASON))))))
                         .then(literal("lift")
                                 .then(argument(DIMENSION, DimensionArgument.dimension())
-                                        .suggests(new WorldSuggestionProvider())
+                                        .suggests(WorldSuggestionProvider.provider())
                                         .executes(ctx->liftBan(ctx.getSource(), DimensionArgument.getDimension(ctx,DIMENSION)))))
                         .then(literal("liftgroup")
-                                .then(argument(NAMESPACE,StringArgumentType.word())
-                                        .suggests(new GroupSuggestionProvider())
-                                        .executes(ctx->liftGroup(ctx.getSource(),StringArgumentType.getString(ctx,NAMESPACE)))))
+                                .then(argument(NAMESPACE,StringArgument.word())
+                                        .suggests(GroupSuggestionProvider.provider())
+                                        .executes(ctx->liftGroup(ctx.getSource(),StringArgument.getString(ctx,NAMESPACE)))))
                         .then(literal("liftall")
                                 .executes(ctx->liftAll(ctx.getSource())))
                         .then(literal("list")

@@ -228,7 +228,7 @@ public final class EntityPositionRemapper
             }
 
             record(entity.getId(), serverNow, clientNow);
-            return absoluteSync(move, entity.getId(), clientNow);
+            return absoluteSync(move, entity, clientNow);
         }
 
         // --- movement as an absolute position --------------------------------------------------------------
@@ -237,7 +237,7 @@ public final class EntityPositionRemapper
             PositionPath clientPath = transformPath(sync.position(), transformer, yOffset, sourceY, bandHeight);
             record(sync.id(), sync.position().endPosition(), clientPath.endPosition());
             return new ClientboundEntityPositionSyncPacket(sync.id(), clientPath,
-                    sync.yRot(), sync.xRot(), sync.onGround());
+                    sync.yRot(), sync.xRot(), sync.yHeadRot(), sync.onGround());
         }
 
         if (packet instanceof ClientboundTeleportEntityPacket teleport)
@@ -322,11 +322,13 @@ public final class EntityPositionRemapper
      * ({@code ServerEntity#createMovePacket}), and because it carries no teleport bookkeeping the client
      * would otherwise have to undo.
      */
-    private static ClientboundEntityPositionSyncPacket absoluteSync(ClientboundMoveEntityPacket move, int entityId,
+    private static ClientboundEntityPositionSyncPacket absoluteSync(ClientboundMoveEntityPacket move, Entity entity,
                                                                      Vec3 clientPos)
     {
-        return new ClientboundEntityPositionSyncPacket(entityId, PositionPath.of(clientPos),
-                move.getYRot(), move.getXRot(), move.isOnGround());
+        //The head yaw comes from the entity, which is what vanilla's own factory fills this field with; the move
+        //packet being replaced never carried one.
+        return new ClientboundEntityPositionSyncPacket(entity.getId(), PositionPath.of(clientPos),
+                move.getYRot(), move.getXRot(), entity.getYHeadRot(), move.isOnGround());
     }
 
     /**
@@ -379,7 +381,7 @@ public final class EntityPositionRemapper
             steps.add(new PositionStep(addY(transformer.s2cTransform(step.position()), yOffset, sourceY, bandHeight),
                                        step.tickOffset()));
         }
-        return PositionPath.stepped(steps);
+        return PositionPath.stepped(steps, stepped.startImmediately());
     }
 
     /**

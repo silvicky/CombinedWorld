@@ -5,7 +5,6 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.*;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
@@ -14,24 +13,25 @@ import net.minecraft.util.random.WeightedList;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.level.*;
 import net.minecraft.world.level.biome.*;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.chunk.ChunkGeneratorStructureState;
+import net.minecraft.world.level.chunk.PalettedContainerFactory;
+import net.minecraft.world.level.chunk.ProtoChunk;
 import net.minecraft.world.level.levelgen.*;
 import net.minecraft.world.level.levelgen.blending.Blender;
 import net.minecraft.world.level.levelgen.densityfunction.SamplerContext;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureSet;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
+import net.minecraft.world.level.levelgen.synth.NormalNoise;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
-import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.BiConsumer;
 
 public class DecayWorldGen extends ChunkGenerator
 {
@@ -65,12 +65,12 @@ public class DecayWorldGen extends ChunkGenerator
         this.rule=rule;
     }
 
-    public RandomState noise(RegistryAccess registryAccess, long levelSeed)
+    public RandomState noise(HolderGetter<NormalNoise> noises, long levelSeed)
     {
         RandomState made;
         if(baseGen instanceof NoiseBasedChunkGenerator generator)
         {
-            made=RandomState.create(registryAccess.lookupOrThrow(Registries.NOISE), levelSeed, generator.generatorSettings().value());
+            made=RandomState.createForTesting(noises, levelSeed, generator.generatorSettings().value());
         }
         else if(baseGen instanceof DecayWorldGen decayWorldGen)
         {
@@ -79,7 +79,12 @@ public class DecayWorldGen extends ChunkGenerator
         }
         else
         {
-            made=RandomState.create(registryAccess.lookupOrThrow(Registries.NOISE), levelSeed, false, Blocks.STONE.defaultBlockState(), 63, NoiseRouterData.none());
+            //No noise settings to take bounds from, so the generator's own are used. Only the seed matters
+            //here - a rule asks this state for a positional random factory, which is derived from the seed
+            //alone - but passing the real bounds keeps the surface system consistent with the world it
+            //describes instead of guessing at an overworld's.
+            made=new RandomState(noises, levelSeed, false, NoiseRouterData.none(),
+                    new VerticalAnchor.Context(baseGen.getMinY(), baseGen.getGenDepth(), baseGen.getSeaLevel()));
         }
         this.randomState=made;
         return made;
@@ -121,14 +126,26 @@ public class DecayWorldGen extends ChunkGenerator
         return baseGen.getTypeNameForDataFixer();
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * <p>The biome stage is two calls in this version: this one fills the noise biomes, and
+     * {@link #createBiomes} applies the decorated resolver afterwards. Both are gated by the same rule, so a
+     * skipped chunk is never left half-filled - a protochunk with noise biomes but no decorated ones is
+     * exactly the state the later stages read unconditionally.
+     */
     @Override
-    public @NonNull CompletableFuture<ChunkAccess> createBiomes(@NonNull RandomState randomState, @NonNull Blender blender, @NonNull StructureManager structureManager, @NonNull ChunkAccess protoChunk)
+    public @NonNull CompletableFuture<ChunkAccess> createNoiseBiomes(@NonNull RandomState randomState, @NonNull Blender blender, @NonNull ProtoChunk protoChunk, @NonNull PalettedContainerFactory palettedContainerFactory)
     {
-        //Skipping this would leave the protochunk without its biome resolver filled in, and later stages read
-        //that unconditionally - so a chunk skipped here has to be skipped everywhere, which is exactly what
-        //asking the same rule at every stage achieves.
         if(decayed(protoChunk.getPos(),randomState))return CompletableFuture.completedFuture(protoChunk);
-        return baseGen.createBiomes(randomState, blender, structureManager, protoChunk);
+        return baseGen.createNoiseBiomes(randomState, blender, protoChunk, palettedContainerFactory);
+    }
+
+    @Override
+    public @NonNull CompletableFuture<ChunkAccess> createBiomes(@NonNull NoiseBiomeResolver biomeResolver, @NonNull RandomState randomState, @NonNull ChunkAccess protoChunk)
+    {
+        if(decayed(protoChunk.getPos(),randomState))return CompletableFuture.completedFuture(protoChunk);
+        return baseGen.createBiomes(biomeResolver, randomState, protoChunk);
     }
 
     @Override
@@ -190,10 +207,10 @@ public class DecayWorldGen extends ChunkGenerator
      * one map lookup.
      */
     @Override
-    public void createStructures(@NonNull RegistryAccess registryAccess, @NonNull ChunkGeneratorStructureState state, @NonNull StructureManager structureManager, @NonNull ChunkAccess centerChunk, @NonNull StructureTemplateManager structureTemplateManager, @NonNull ResourceKey<Level> level)
+    public @NonNull CompletableFuture<ChunkAccess> createStructures(HolderGetter.@NonNull Provider registries, @NonNull ChunkGeneratorStructureState state, @NonNull StructureManager structureManager, @NonNull ChunkAccess centerChunk, @NonNull StructureTemplateManager structureTemplateManager, @NonNull ResourceKey<Level> level)
     {
-        if(decayed(centerChunk.getPos(),null))return;
-        baseGen.createStructures(registryAccess, state, structureManager, centerChunk, structureTemplateManager, level);
+        if(decayed(centerChunk.getPos(),null))return CompletableFuture.completedFuture(centerChunk);
+        return baseGen.createStructures(registries, state, structureManager, centerChunk, structureTemplateManager, level);
     }
 
     @Override
@@ -204,10 +221,10 @@ public class DecayWorldGen extends ChunkGenerator
     }
 
     @Override
-    public @NonNull CompletableFuture<ChunkAccess> buildTerrain(@NonNull ChunkAccess centerChunk, @NonNull Blender blender, @NonNull RandomState randomState, @NonNull StructureManager structureManager, @NonNull BiomeManager biomeManager, @Nullable WorldGenRegion carverBiomeRegion, @NonNull Set<Holder<Biome>> possibleBiomes)
+    public @NonNull CompletableFuture<ChunkAccess> buildTerrain(@NonNull ChunkAccess centerChunk, @NonNull Blender blender, @NonNull RandomState randomState, @NonNull StructureManager structureManager, @NonNull WorldGenRegion carverBiomeRegion, @NonNull Set<Holder<Biome>> possibleBiomes)
     {
         if(decayed(centerChunk.getPos(),randomState))return CompletableFuture.completedFuture(centerChunk);
-        return baseGen.buildTerrain(centerChunk,blender,randomState,structureManager,biomeManager,carverBiomeRegion,possibleBiomes);
+        return baseGen.buildTerrain(centerChunk,blender,randomState,structureManager,carverBiomeRegion,possibleBiomes);
     }
 
     @Override
@@ -220,15 +237,6 @@ public class DecayWorldGen extends ChunkGenerator
     public int getMinY()
     {
         return baseGen.getMinY();
-    }
-
-    @Override
-    public int getBaseHeight(int x, int z, Heightmap.@NonNull Types type, @NonNull LevelHeightAccessor heightAccessor, @NonNull RandomState randomState)
-    {
-        //"Nothing here" is reported as the bottom of the world, so callers that project onto a heightmap see
-        //no ground to stand on rather than terrain that was never generated.
-        if(decayed(x,z,randomState))return emptyHeight(heightAccessor);
-        return baseGen.getBaseHeight(x, z, type, heightAccessor, randomState);
     }
 
     @Override
@@ -262,7 +270,7 @@ public class DecayWorldGen extends ChunkGenerator
      * decay does so because there is nothing to ask about; this one declines because the honest answer is
      * always the full one.
      */
-    public void addDebugScreenInfo(@NonNull List<String> result, @NonNull RandomState randomState, @NonNull BlockPos feetPos, @NonNull SamplerContext samplerContext)
+    public void addDebugScreenInfo(@NonNull BiConsumer<String, String> result, @NonNull RandomState randomState, @NonNull BlockPos feetPos, @NonNull SamplerContext samplerContext)
     {
         baseGen.addDebugScreenInfo(result,randomState,feetPos,samplerContext);
     }
@@ -323,7 +331,7 @@ public class DecayWorldGen extends ChunkGenerator
     /** A column of air, which is what an ungenerated chunk looks like to anything that samples it. */
     private @NonNull NoiseColumn emptyColumn(@NonNull LevelHeightAccessor heightAccessor)
     {
-        return new NoiseColumn(heightAccessor.getMinY(),
-                               new BlockState[heightAccessor.getHeight()]);
+        //The constructor fills the column with air, so there is no list of states to build any more.
+        return new NoiseColumn(heightAccessor.getMinY(), heightAccessor.getHeight());
     }
 }

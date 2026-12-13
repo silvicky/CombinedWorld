@@ -15,7 +15,6 @@ import io.silvicky.item.backrooms.VecTransformer;
 import it.unimi.dsi.fastutil.shorts.ShortOpenHashSet;
 import it.unimi.dsi.fastutil.shorts.ShortSet;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.PositionAndRotation;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.Vec3i;
 import net.minecraft.core.registries.Registries;
@@ -29,8 +28,6 @@ import net.minecraft.server.network.ServerCommonPacketListenerImpl;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.PositionPath;
-import net.minecraft.world.entity.PositionStep;
 import net.minecraft.world.entity.Relative;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
@@ -762,9 +759,8 @@ public class ServerCommonPacketListenerImplMixin implements EntityRemapAccess
                 {
                     ClientboundExplodePacket replacement = new ClientboundExplodePacket(
                             converted, clientboundExplodePacket.radius(), clientboundExplodePacket.blockCount(),
-                            clientboundExplodePacket.playerKnockback(), clientboundExplodePacket.explosionParticle(),
-                            clientboundExplodePacket.explosionSound(), clientboundExplodePacket.blockParticles(),
-                            clientboundExplodePacket.playSound());
+                            clientboundExplodePacket.explosionParticle(), clientboundExplodePacket.explosionSound(),
+                            clientboundExplodePacket.blockParticles());
                     ci.cancel();
                     replacing = true;
                     try { instance.send(replacement, channelFutureListener); }
@@ -1046,8 +1042,8 @@ public class ServerCommonPacketListenerImplMixin implements EntityRemapAccess
             //array and light range from this, so a 1024-tall band has to be announced with a 3072-tall window type.
             var window=types.getOrThrow(ResourceKey.create(Registries.DIMENSION_TYPE,pattern.geometry().windowType()));
             //The key comes from the pattern that owns this level, so two patterns can present different names.
-            return new CommonPlayerSpawnInfo(window,AbyssWindow.windowKey(info.dimension()),info.seed(),info.gameType(),
-                    info.previousGameType(),info.isDebug(),info.isFlat(),info.lastDeathLocation(),
+            return new CommonPlayerSpawnInfo(window,AbyssWindow.windowKey(info.dimension()),info.gameType(),
+                    info.previousGameType(),info.isFlat(),info.lastDeathLocation(),
                     info.portalCooldown(),info.seaLevel());
         }
         catch (Exception e)

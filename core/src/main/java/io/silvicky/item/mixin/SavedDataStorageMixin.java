@@ -126,7 +126,7 @@ public abstract class SavedDataStorageMixin
             throw new RuntimeException(e);
         }
     }
-    @Inject(method = "readSavedData",at= @At(value = "INVOKE", target = "Lnet/minecraft/core/HolderLookup$Provider;createSerializationContext(Lcom/mojang/serialization/DynamicOps;)Lnet/minecraft/resources/RegistryOps;",shift = At.Shift.AFTER))
+    @Inject(method = "readSavedData",at= @At(value = "INVOKE", target = "Lnet/minecraft/core/HolderGetter$Provider;createSerializationContext(Lcom/mojang/serialization/DynamicOps;)Lnet/minecraft/resources/RegistryOps;",shift = At.Shift.AFTER))
     public <T extends SavedData> void inject1(SavedDataType<T> type, CallbackInfoReturnable<T> cir, @Local(name = "tag") CompoundTag nbtCompound)
     {
         if(!type.id().equals(StateSaver.id))return;

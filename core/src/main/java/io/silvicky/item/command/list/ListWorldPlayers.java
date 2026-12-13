@@ -22,7 +22,7 @@ public class ListWorldPlayers {
                 literal("listworldplayers")
                         .executes(context->help(context.getSource()))
                                 .then(argument(DIMENSION, DimensionArgument.dimension())
-                                        .suggests(new WorldSuggestionProvider())
+                                        .suggests(WorldSuggestionProvider.provider())
                                         .executes(context -> listPlayers(context.getSource(), DimensionArgument.getDimension(context,DIMENSION)))));
     }
     private static int help(CommandSourceStack source)
