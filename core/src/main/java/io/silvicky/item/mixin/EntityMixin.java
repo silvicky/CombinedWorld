@@ -24,21 +24,6 @@ public class EntityMixin
     @Shadow
     private Vec3 position;
 
-    @ModifyVariable(method = "move",at=@At("STORE"),name = "checkTo")
-    private Vec3 inject1(Vec3 value, @Local(name = "movement")Vec3 vec32,@Local(name = "checkDistance")double e)
-    {
-        Entity instance=(Entity)(Object)this;
-        if(!(instance instanceof ServerPlayer player))return value;
-        VecTransformer transformer=VecTransformer.getInstance(player);
-        try
-        {
-            return transformer.c2sTransform(transformer.s2cTransform(position).add(vec32.normalize().scale(e)));
-        }
-        catch (Exception exception)
-        {
-            return value;
-        }
-    }
     @ModifyVariable(method = "move",at=@At("STORE"),name = "newPosition")
     private Vec3 inject2(Vec3 value, @Local(name = "movement")Vec3 vec32)
     {

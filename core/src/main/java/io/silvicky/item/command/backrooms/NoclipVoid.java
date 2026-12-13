@@ -2,7 +2,7 @@ package io.silvicky.item.command.backrooms;
 
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
+import net.minecraft.commands.arguments.IntegerArgument;
 import io.silvicky.item.StateSaver;
 import io.silvicky.item.common.WeightedSelector;
 import net.minecraft.commands.CommandSourceStack;
@@ -10,8 +10,9 @@ import net.minecraft.commands.arguments.DimensionArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.permissions.Permission;
-import net.minecraft.server.permissions.PermissionLevel;
+import net.minecraft.server.permissions.PermissionCheck;
+import net.minecraft.server.permissions.PermissionProviderCheck;
+import net.minecraft.server.permissions.Permissions;
 
 import java.util.Map;
 
@@ -27,13 +28,13 @@ public class NoclipVoid
     {
         dispatcher.register(
                 literal("noclipvoid")
-                        .requires(context-> context.permissions().hasPermission(new Permission.HasCommandLevel(PermissionLevel.GAMEMASTERS)))
+                        .requires(new PermissionProviderCheck<>(new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
                         .executes(context->help(context.getSource()))
                         .then(argument(DIMENSION, DimensionArgument.dimension())
                                 .executes(ctx-> getWeights(ctx.getSource(), DimensionArgument.getDimension(ctx,DIMENSION)))
                                 .then(argument(TARGET, DimensionArgument.dimension())
-                                        .then(argument(LEVEL, IntegerArgumentType.integer())
-                                                .executes(ctx->setWeight(ctx.getSource(), DimensionArgument.getDimension(ctx,DIMENSION), DimensionArgument.getDimension(ctx,TARGET), IntegerArgumentType.getInteger(ctx, LEVEL))))))
+                                        .then(argument(LEVEL, IntegerArgument.integer())
+                                                .executes(ctx->setWeight(ctx.getSource(), DimensionArgument.getDimension(ctx,DIMENSION), DimensionArgument.getDimension(ctx,TARGET), IntegerArgument.getInteger(ctx, LEVEL))))))
         );
     }
     private static int help(CommandSourceStack source)

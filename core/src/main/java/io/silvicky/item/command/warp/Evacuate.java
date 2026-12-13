@@ -5,8 +5,9 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import io.silvicky.item.command.suggestion.WorldSuggestionProvider;
 import net.minecraft.commands.arguments.DimensionArgument;
-import net.minecraft.server.permissions.Permission;
-import net.minecraft.server.permissions.PermissionLevel;
+import net.minecraft.server.permissions.PermissionCheck;
+import net.minecraft.server.permissions.PermissionProviderCheck;
+import net.minecraft.server.permissions.Permissions;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.ServerLevel;
@@ -27,12 +28,12 @@ public class Evacuate
     {
         dispatcher.register(
                 literal("evacuate")
-                        .requires(ctx-> ctx.permissions().hasPermission(new Permission.HasCommandLevel(PermissionLevel.GAMEMASTERS)))
+                        .requires(new PermissionProviderCheck<>(new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
                                 .executes(context->help(context.getSource()))
                                         .then(argument(DIMENSION, DimensionArgument.dimension())
-                                                .suggests(new WorldSuggestionProvider())
+                                                .suggests(WorldSuggestionProvider.provider())
                                                 .then(argument(TARGET, DimensionArgument.dimension())
-                                                        .suggests(new WorldSuggestionProvider())
+                                                        .suggests(WorldSuggestionProvider.provider())
                                                         .then(literal("online")
                                                                 .executes(context -> evacuate(context.getSource(), DimensionArgument.getDimension(context,DIMENSION), DimensionArgument.getDimension(context,TARGET),true)))
                                                         .then(literal("all")

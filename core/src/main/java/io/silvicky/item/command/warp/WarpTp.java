@@ -9,8 +9,9 @@ import net.minecraft.commands.arguments.DimensionArgument;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.GameProfileArgument;
 import net.minecraft.commands.arguments.coordinates.Vec3Argument;
-import net.minecraft.server.permissions.Permission;
-import net.minecraft.server.permissions.PermissionLevel;
+import net.minecraft.server.permissions.PermissionCheck;
+import net.minecraft.server.permissions.PermissionProviderCheck;
+import net.minecraft.server.permissions.Permissions;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.players.NameAndId;
@@ -34,17 +35,17 @@ public class WarpTp {
     {
         dispatcher.register(
                 literal("warptp")
-                        .requires(source -> source.permissions().hasPermission(new Permission.HasCommandLevel(PermissionLevel.GAMEMASTERS)))
+                        .requires(new PermissionProviderCheck<>(new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
                         .executes(context->help(context.getSource()))
                         .then(argument(DIMENSION, DimensionArgument.dimension())
-                                .suggests(new WorldSuggestionProvider())
+                                .suggests(WorldSuggestionProvider.provider())
                                 .then(argument(CORD, Vec3Argument.vec3())
                                         .executes(context -> warpTp(context.getSource(), DimensionArgument.getDimension(context,DIMENSION), Vec3Argument.getVec3(context, CORD)))))
                         .then(argument(TARGET, EntityArgument.entity())
                                 .executes(context -> warpTp(context.getSource(), EntityArgument.getEntity(context, TARGET))))
                         .then(argument(PLAYER, GameProfileArgument.gameProfile())
                                 .then(argument(DIMENSION, DimensionArgument.dimension())
-                                        .suggests(new WorldSuggestionProvider())
+                                        .suggests(WorldSuggestionProvider.provider())
                                         .executes(context -> warpTp(context.getSource(), GameProfileArgument.getGameProfiles(context, PLAYER), DimensionArgument.getDimension(context,DIMENSION)))
                                         .then(argument(CORD, Vec3Argument.vec3())
                                                 .executes(context -> warpTp(context.getSource(), GameProfileArgument.getGameProfiles(context, PLAYER), DimensionArgument.getDimension(context,DIMENSION), Vec3Argument.getVec3(context, CORD)))))

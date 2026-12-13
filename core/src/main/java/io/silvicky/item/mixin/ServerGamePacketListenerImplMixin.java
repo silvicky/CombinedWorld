@@ -1,11 +1,9 @@
 package io.silvicky.item.mixin;
 
 import com.llamalad7.mixinextras.sugar.Local;
-import io.silvicky.item.backrooms.ChunkUnusedException;
 import io.silvicky.item.backrooms.VecTransformer;
 import io.silvicky.item.common.Util;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -254,14 +252,13 @@ public abstract class ServerGamePacketListenerImplMixin
         }
     }
     @Redirect(method = "handlePlayerPositionChange", at= @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerPlayer;checkMovementStatistics(DDD)V"))
-    private void inject9(ServerPlayer instance, double dx, double dy, double dz, @Local(name = "startX")double startX, @Local(name = "startY")double startY, @Local(name = "startZ")double startZ)
+    private void inject9(ServerPlayer instance, double dx, double dy, double dz, @Local(name = "start")Vec3 start)
     {
         try
         {
             //Same seam-corrected movement as inject6, for the same reason: this feeds the fly-speed and
             //walk-speed counters, and a shuffle jump would otherwise be recorded as the player sprinting.
-            Vec3 move=VecTransformer.getInstance(player).playerMove(new Vec3(startX,startY,startZ),
-                                                                  instance.position());
+            Vec3 move=VecTransformer.getInstance(player).playerMove(start, instance.position());
             instance.checkMovementStatistics(move.x,move.y,move.z);
         }
         catch (Exception ex)

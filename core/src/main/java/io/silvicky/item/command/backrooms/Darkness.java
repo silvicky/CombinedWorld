@@ -7,8 +7,9 @@ import net.minecraft.commands.arguments.DimensionArgument;
 import net.minecraft.commands.arguments.HexColorArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.permissions.Permission;
-import net.minecraft.server.permissions.PermissionLevel;
+import net.minecraft.server.permissions.PermissionCheck;
+import net.minecraft.server.permissions.PermissionProviderCheck;
+import net.minecraft.server.permissions.Permissions;
 
 import static io.silvicky.item.StateSaver.getServerState;
 import static io.silvicky.item.common.Util.DIMENSION;
@@ -23,7 +24,7 @@ public class Darkness
     {
         dispatcher.register(
                 literal("darkness")
-                        .requires(context-> context.permissions().hasPermission(new Permission.HasCommandLevel(PermissionLevel.GAMEMASTERS)))
+                        .requires(new PermissionProviderCheck<>(new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
                         .executes(context->help(context.getSource()))
                         .then(argument(DIMENSION, DimensionArgument.dimension())
                                 .executes(ctx->getDimensionLevel(ctx.getSource(), DimensionArgument.getDimension(ctx,DIMENSION)))

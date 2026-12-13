@@ -14,7 +14,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.network.protocol.game.ClientboundSetChunkCacheRadiusPacket;
 import net.minecraft.network.protocol.game.ClientboundSetSimulationDistancePacket;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.level.Level;
@@ -266,7 +265,7 @@ public abstract class ServerPlayerMixin
                 Integer storedView = state.ext.view.get(level.dimension().identifier());
                 int viewValue = (storedView == null)
                         ? player.level().getServer().getPlayerList().getViewDistance()
-                        : Mth.clamp(player.requestedViewDistance(), 2, storedView);
+                        : Math.clamp(player.requestedViewDistance(), 2, storedView);
                 player.connection.send(new ClientboundSetChunkCacheRadiusPacket(viewValue));
 
                 Integer storedSim = state.ext.sim.get(level.dimension().identifier());

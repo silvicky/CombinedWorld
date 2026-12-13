@@ -24,7 +24,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  *   }
  * </pre>
  *
- * <p>That is the exact counterpart of the {@code Mth.clamp(player.requestedViewDistance(), 2, serverViewDistance)}
+ * <p>That is the exact counterpart of the {@code Math.clamp(player.requestedViewDistance(), 2, serverViewDistance)}
  * the view distance uses, and it is the only place the value is read. But {@link DistanceManager} is
  * constructed with {@code (TicketStorage, Executor, Executor)} and holds no reference to the level it belongs
  * to - only trackers and ticket storage. So unlike the view distance, there was no way to look up which

@@ -2,7 +2,7 @@ package io.silvicky.item.command.world;
 
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.StringArgument;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.serialization.Dynamic;
 import io.silvicky.item.StateSaver;
@@ -18,8 +18,9 @@ import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.permissions.Permission;
-import net.minecraft.server.permissions.PermissionLevel;
+import net.minecraft.server.permissions.PermissionCheck;
+import net.minecraft.server.permissions.PermissionProviderCheck;
+import net.minecraft.server.permissions.Permissions;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.util.datafix.DataFixers;
 import net.minecraft.world.level.dimension.LevelStem;
@@ -43,12 +44,12 @@ public class CreateWorld
     {
         dispatcher.register(
                 literal("createworld")
-                        .requires(source -> source.permissions().hasPermission(new Permission.HasCommandLevel(PermissionLevel.OWNERS)))
+                        .requires(new PermissionProviderCheck<>(new PermissionCheck.Require(Permissions.COMMANDS_OWNER)))
                         .executes(context->help(context.getSource()))
                         .then(argument(DIMENSION_ID, IdentifierArgument.id())
                                 .executes(context -> createWorld(context.getSource(), Paths.get(FabricLoader.getInstance().getGameDir().toString(),"imported","data","minecraft","world_gen_settings.dat"), IdentifierArgument.getId(context, DIMENSION_ID)))
-                                .then(argument(DIMENSION_PATH, StringArgumentType.greedyString())
-                                        .executes(context -> createWorld(context.getSource(), Paths.get(StringArgumentType.getString(context, DIMENSION_PATH)) , IdentifierArgument.getId(context, DIMENSION_ID))))));
+                                .then(argument(DIMENSION_PATH, StringArgument.greedyString())
+                                        .executes(context -> createWorld(context.getSource(), Paths.get(StringArgument.getString(context, DIMENSION_PATH)) , IdentifierArgument.getId(context, DIMENSION_ID))))));
     }
     private static int help(CommandSourceStack source)
     {

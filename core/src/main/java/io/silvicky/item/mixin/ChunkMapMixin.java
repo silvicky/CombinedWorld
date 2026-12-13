@@ -1,20 +1,16 @@
 package io.silvicky.item.mixin;
 
-import com.llamalad7.mixinextras.sugar.Local;
 import io.silvicky.item.StateSaver;
 import io.silvicky.item.backrooms.PositionedHelper;
 import io.silvicky.item.backrooms.VecTransformer;
 import io.silvicky.item.backrooms.PositionedAccess;
 import io.silvicky.item.worldgen.WorldGenUtil;
 import net.minecraft.core.HolderGetter;
-import net.minecraft.core.RegistryAccess;
 import net.minecraft.server.level.ChunkMap;
 import net.minecraft.server.level.ChunkTrackingView;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.Mth;
-import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.chunk.ChunkGenerator;
-import net.minecraft.world.level.levelgen.NoiseRouter;
 import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.synth.NormalNoise;
 import org.spongepowered.asm.mixin.Mixin;
@@ -80,10 +76,10 @@ public abstract class ChunkMapMixin
     {
         VecTransformer.getInstance(serverPlayer).tick();
     }
-    @Redirect(method = "<init>",at=@At(value = "INVOKE", target = "Lnet/minecraft/world/level/levelgen/RandomState;create(Lnet/minecraft/core/HolderGetter;JZLnet/minecraft/world/level/block/state/BlockState;ILnet/minecraft/world/level/levelgen/NoiseRouter;)Lnet/minecraft/world/level/levelgen/RandomState;",ordinal = 0))
-    private RandomState inject5(HolderGetter<NormalNoise> noises, long seed, boolean useLegacyRandom, BlockState defaultBlock, int seaLevel, NoiseRouter noiseRouter, @Local(argsOnly = true)ChunkGenerator generator, @Local RegistryAccess registryAccess)
+    @Redirect(method = "<init>",at=@At(value = "INVOKE", target = "Lnet/minecraft/world/level/levelgen/RandomState;createForGenerator(Lnet/minecraft/core/HolderGetter;JLnet/minecraft/world/level/chunk/ChunkGenerator;Lnet/minecraft/world/level/LevelHeightAccessor;)Lnet/minecraft/world/level/levelgen/RandomState;",ordinal = 0))
+    private RandomState inject5(HolderGetter<NormalNoise> noises, long seed, ChunkGenerator generator, LevelHeightAccessor heightAccessor)
     {
-        return WorldGenUtil.getNoise(registryAccess, seed, generator);
+        return WorldGenUtil.getNoise(noises, seed, generator);
     }
 
     /**
@@ -93,7 +89,7 @@ public abstract class ChunkMapMixin
      * way we want anyway:
      *
      * <pre>
-     *   return Mth.clamp(player.requestedViewDistance(), 2, this.serverViewDistance);
+     *   return Math.clamp(player.requestedViewDistance(), 2, this.serverViewDistance);
      * </pre>
      *
      * <p>Vanilla already takes the smaller of what the client asked for and what the server allows. That clamp
@@ -116,6 +112,6 @@ public abstract class ChunkMapMixin
     {
         Integer stored=StateSaver.getServerState(player.level().getServer()).ext.view.get(player.level().dimension.identifier());
         if(stored==null)return;
-        cir.setReturnValue(Mth.clamp(player.requestedViewDistance(),2,stored));
+        cir.setReturnValue(Math.clamp(player.requestedViewDistance(),2,stored));
     }
 }

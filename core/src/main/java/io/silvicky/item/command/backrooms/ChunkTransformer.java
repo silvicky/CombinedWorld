@@ -2,15 +2,16 @@ package io.silvicky.item.command.backrooms;
 
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.StringArgument;
 import io.silvicky.item.backrooms.VecTransformer;
 import io.silvicky.item.command.suggestion.TransformerSuggestionProvider;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.arguments.DimensionArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.permissions.Permission;
-import net.minecraft.server.permissions.PermissionLevel;
+import net.minecraft.server.permissions.PermissionCheck;
+import net.minecraft.server.permissions.PermissionProviderCheck;
+import net.minecraft.server.permissions.Permissions;
 
 import static io.silvicky.item.StateSaver.getServerState;
 import static io.silvicky.item.common.Util.*;
@@ -23,13 +24,13 @@ public class ChunkTransformer
     {
         dispatcher.register(
                 literal("ctrans")
-                        .requires(context-> context.permissions().hasPermission(new Permission.HasCommandLevel(PermissionLevel.GAMEMASTERS)))
+                        .requires(new PermissionProviderCheck<>(new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
                         .executes(context->help(context.getSource()))
                         .then(argument(DIMENSION, DimensionArgument.dimension())
                                 .executes(ctx->getDimensionTrans(ctx.getSource(), DimensionArgument.getDimension(ctx,DIMENSION)))
-                                        .then(argument(LEVEL, StringArgumentType.word())
-                                                .suggests(new TransformerSuggestionProvider())
-                                                .executes(ctx->setDimensionTrans(ctx.getSource(), DimensionArgument.getDimension(ctx,DIMENSION), StringArgumentType.getString(ctx,LEVEL)))))
+                                        .then(argument(LEVEL, StringArgument.word())
+                                                .suggests(TransformerSuggestionProvider.provider())
+                                                .executes(ctx->setDimensionTrans(ctx.getSource(), DimensionArgument.getDimension(ctx,DIMENSION), StringArgument.getString(ctx,LEVEL)))))
                         );
     }
     private static int help(CommandSourceStack source)

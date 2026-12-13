@@ -9,7 +9,6 @@ import io.silvicky.item.backrooms.VecTransformer;
 import it.unimi.dsi.fastutil.shorts.ShortOpenHashSet;
 import it.unimi.dsi.fastutil.shorts.ShortSet;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.PositionAndRotation;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.Vec3i;
 import net.minecraft.network.Connection;
@@ -19,8 +18,6 @@ import net.minecraft.network.protocol.game.*;
 import net.minecraft.server.network.ServerCommonPacketListenerImpl;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.PositionPath;
-import net.minecraft.world.entity.PositionStep;
 import net.minecraft.world.entity.Relative;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.chunk.LevelChunk;
@@ -435,9 +432,8 @@ public class ServerCommonPacketListenerImplMixin implements EntityRemapAccess
                 {
                     ClientboundExplodePacket replacement = new ClientboundExplodePacket(
                             converted, clientboundExplodePacket.radius(), clientboundExplodePacket.blockCount(),
-                            clientboundExplodePacket.playerKnockback(), clientboundExplodePacket.explosionParticle(),
-                            clientboundExplodePacket.explosionSound(), clientboundExplodePacket.blockParticles(),
-                            clientboundExplodePacket.playSound());
+                            clientboundExplodePacket.explosionParticle(), clientboundExplodePacket.explosionSound(),
+                            clientboundExplodePacket.blockParticles());
                     ci.cancel();
                     replacing = true;
                     try { instance.send(replacement, channelFutureListener); }
