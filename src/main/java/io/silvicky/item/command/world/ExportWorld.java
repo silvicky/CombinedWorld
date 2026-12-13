@@ -5,8 +5,9 @@ import com.mojang.brigadier.CommandDispatcher;
 import io.silvicky.item.StateSaver;
 import io.silvicky.item.command.suggestion.WorldSuggestionProvider;
 import net.minecraft.commands.arguments.DimensionArgument;
-import net.minecraft.server.permissions.Permission;
-import net.minecraft.server.permissions.PermissionLevel;
+import net.minecraft.server.permissions.PermissionCheck;
+import net.minecraft.server.permissions.PermissionProviderCheck;
+import net.minecraft.server.permissions.Permissions;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.server.level.ServerLevel;
@@ -25,10 +26,10 @@ public class ExportWorld {
     {
         dispatcher.register(
                 literal("exportworld")
-                        .requires(source -> source.permissions().hasPermission(new Permission.HasCommandLevel(PermissionLevel.OWNERS)))
+                        .requires(new PermissionProviderCheck<CommandSourceStack>(new PermissionCheck.Require(Permissions.COMMANDS_OWNER)))
                         .executes(context->help(context.getSource()))
                         .then(argument(DIMENSION_ID, DimensionArgument.dimension())
-                                .suggests(new WorldSuggestionProvider())
+                                .suggests(WorldSuggestionProvider.provider())
                                 .executes(context -> exportWorld(context.getSource(), DimensionArgument.getDimension(context, DIMENSION_ID)))));
     }
     private static int help(CommandSourceStack source)

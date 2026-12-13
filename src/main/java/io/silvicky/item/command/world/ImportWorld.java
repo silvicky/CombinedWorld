@@ -2,15 +2,16 @@ package io.silvicky.item.command.world;
 
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.StringArgument;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.serialization.Dynamic;
 import io.silvicky.item.StateSaver;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.commands.arguments.IdentifierArgument;
 import net.minecraft.nbt.*;
-import net.minecraft.server.permissions.Permission;
-import net.minecraft.server.permissions.PermissionLevel;
+import net.minecraft.server.permissions.PermissionCheck;
+import net.minecraft.server.permissions.PermissionProviderCheck;
+import net.minecraft.server.permissions.Permissions;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.util.datafix.DataFixers;
 import net.minecraft.resources.ResourceKey;
@@ -56,12 +57,12 @@ public class ImportWorld {
     {
         dispatcher.register(
                 literal("importworld")
-                        .requires(source -> source.permissions().hasPermission(new Permission.HasCommandLevel(PermissionLevel.OWNERS)))
+                        .requires(new PermissionProviderCheck<>(new PermissionCheck.Require(Permissions.COMMANDS_OWNER)))
                         .executes(context->help(context.getSource()))
                         .then(argument(DIMENSION_ID, IdentifierArgument.id())
                                 .executes(context -> importWorld(context.getSource(), Paths.get(FabricLoader.getInstance().getGameDir().toString(),"imported"), IdentifierArgument.getId(context, DIMENSION_ID)))
-                                .then(argument(DIMENSION_PATH, StringArgumentType.greedyString())
-                                        .executes(context -> importWorld(context.getSource(), Paths.get(StringArgumentType.getString(context, DIMENSION_PATH)) , IdentifierArgument.getId(context, DIMENSION_ID))))));
+                                .then(argument(DIMENSION_PATH, StringArgument.greedyString())
+                                        .executes(context -> importWorld(context.getSource(), Paths.get(StringArgument.getString(context, DIMENSION_PATH)) , IdentifierArgument.getId(context, DIMENSION_ID))))));
     }
     private static int help(CommandSourceStack source)
     {

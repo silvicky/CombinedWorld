@@ -2,7 +2,7 @@ package io.silvicky.item.command.list;
 
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.StringArgument;
 import io.silvicky.item.command.suggestion.GroupSuggestionProvider;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.server.level.ServerPlayer;
@@ -23,9 +23,9 @@ public class ListGroupPlayers {
         dispatcher.register(
                 literal("listgroupplayers")
                         .executes(context->help(context.getSource()))
-                                .then(argument(NAMESPACE, StringArgumentType.word())
-                                        .suggests(new GroupSuggestionProvider())
-                                        .executes(context -> listPlayers(context.getSource(),StringArgumentType.getString(context,NAMESPACE)))));
+                                .then(argument(NAMESPACE, StringArgument.word())
+                                        .suggests(GroupSuggestionProvider.provider())
+                                        .executes(context -> listPlayers(context.getSource(),StringArgument.getString(context,NAMESPACE)))));
     }
     private static int help(CommandSourceStack source)
     {

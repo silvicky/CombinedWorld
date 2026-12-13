@@ -26,7 +26,7 @@ public class Warp {
                 literal("warp")
                         .executes(context->help(context.getSource()))
                                 .then(argument(DIMENSION, DimensionArgument.dimension())
-                                        .suggests(new WorldSuggestionProvider())
+                                        .suggests(WorldSuggestionProvider.provider())
                                         .executes(context -> warp(context.getSource(),context.getSource().getPlayer(), DimensionArgument.getDimension(context, DIMENSION)))));
     }
     private static int help(CommandSourceStack source)

@@ -7,8 +7,9 @@ import io.silvicky.item.StateSaver;
 import io.silvicky.item.command.suggestion.WorldSuggestionProvider;
 import net.minecraft.commands.arguments.DimensionArgument;
 import net.minecraft.commands.arguments.IdentifierArgument;
-import net.minecraft.server.permissions.Permission;
-import net.minecraft.server.permissions.PermissionLevel;
+import net.minecraft.server.permissions.PermissionCheck;
+import net.minecraft.server.permissions.PermissionProviderCheck;
+import net.minecraft.server.permissions.Permissions;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.MinecraftServer;
@@ -35,12 +36,12 @@ public class DeleteWorld {
     {
         dispatcher.register(
                 literal("deleteworld")
-                        .requires(source -> source.permissions().hasPermission(new Permission.HasCommandLevel(PermissionLevel.OWNERS)))
+                        .requires(new PermissionProviderCheck<>(new PermissionCheck.Require(Permissions.COMMANDS_OWNER)))
                         .executes(context->help(context.getSource()))
                         .then(argument(DIMENSION_ID, IdentifierArgument.id())
-                                .suggests(new WorldSuggestionProvider())
+                                .suggests(WorldSuggestionProvider.provider())
                                 .then(argument(TARGET, DimensionArgument.dimension())
-                                        .suggests(new WorldSuggestionProvider())
+                                        .suggests(WorldSuggestionProvider.provider())
                                         .executes(context -> deleteWorld(context.getSource(), IdentifierArgument.getId(context, DIMENSION_ID), DimensionArgument.getDimension(context,TARGET))))));
     }
     private static int help(CommandSourceStack source)
